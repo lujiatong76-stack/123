@@ -1,41 +1,185 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-    <meta charest="utf-8"/>
-    <title>MSZ && bokai's Apps tool</title>
-    <style>
-        body {
-  background-image: url('background.png');
-  background-repeat: no-repeat;
-}
-        a {
-            display:block
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSZ && bokai</title>
+<style>
+  :root{
+    --bg:#eef0f5;
+    --text:#1c1c1e;
+    --sub:#8a8a8e;
+    --glass:rgba(255,255,255,.6);
+    --glass-soft:rgba(255,255,255,.42);
+    --border:rgba(255,255,255,.55);
+    --hair:rgba(0,0,0,.06);
+    --rim:inset 0 1px 0 rgba(255,255,255,.9), 0 10px 30px -14px rgba(20,30,60,.25);
+    --radius:22px;
+    --line:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0d12;
+      --text:#f2f3f5;
+      --sub:#9a9aa2;
+      --glass:rgba(28,32,40,.5);
+      --glass-soft:rgba(34,39,49,.38);
+      --border:rgba(255,255,255,.14);
+      --hair:rgba(255,255,255,.08);
+      --rim:inset 0 1px 0 rgba(255,255,255,.16), 0 12px 34px -14px rgba(0,0,0,.6);
+    }
+  }
 
-    </style>
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;
+    background:
+      radial-gradient(60vw 60vw at 10% 6%, rgba(90,140,255,.16), transparent 60%),
+      radial-gradient(48vw 48vw at 94% 16%, rgba(150,110,255,.14), transparent 60%),
+      radial-gradient(60vw 60vw at 72% 100%, rgba(70,200,255,.10), transparent 60%);
+  }
+
+  .topbar{
+    position:sticky;top:0;z-index:60;
+    display:flex;align-items:center;gap:12px;
+    padding:12px 18px;
+    background:var(--glass);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-bottom:1px solid var(--border);
+    box-shadow:var(--rim);
+  }
+  .topbar .title{font-size:16px;font-weight:600;letter-spacing:.2px}
+  .topbar .time{margin-left:auto;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+
+  .wrap{max-width:640px;margin:18px auto;padding:0 12px 28px}
+
+  .panel{
+    background:var(--glass-soft);
+    backdrop-filter:blur(22px) saturate(190%);
+    -webkit-backdrop-filter:blur(22px) saturate(190%);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--rim);
+    overflow:hidden;
+    margin-bottom:16px;
+    opacity:0;transform:translateY(8px);
+    animation:rise .6s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  .panel:nth-of-type(2){animation-delay:.06s}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  .sec{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:15px 20px;cursor:pointer;user-select:none;
+    font-size:13px;font-weight:600;color:var(--sub);
+    text-transform:uppercase;letter-spacing:.5px;
+    transition:background .25s ease;
+  }
+  .sec:hover{background:rgba(128,128,128,.08)}
+  .chev{font-size:13px;transition:transform .35s cubic-bezier(.22,1,.36,1);opacity:.8}
+  .sec.open .chev{transform:rotate(180deg)}
+
+  .body{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.22,1,.36,1)}
+  .sec.open + .body{max-height:1600px}
+
+  .list{padding:2px 10px 12px}
+  .row{
+    display:block;
+    padding:14px 14px;
+    margin:2px 0;
+    border-radius:var(--line);
+    color:var(--text);
+    text-decoration:none;
+    font-size:16px;font-weight:500;
+    border:1px solid transparent;
+    transition:background .25s ease, transform .25s cubic-bezier(.22,1,.36,1), border-color .25s ease;
+  }
+  .row:hover{background:rgba(128,128,128,.10);border-color:var(--hair);transform:translateY(-1px)}
+  .row:active{transform:scale(.992)}
+  .row + .row{border-top:1px solid var(--hair)}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);
+    background:rgba(30,32,38,.86);color:#fff;
+    padding:10px 22px;border-radius:999px;font-size:14px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    opacity:0;pointer-events:none;transition:opacity .3s ease, transform .3s ease;z-index:200;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .note{margin:14px 4px 0;font-size:12px;color:var(--sub);line-height:1.6}
+
+  @media (prefers-reduced-motion: reduce){
+    .panel{animation:none;opacity:1;transform:none}
+    .row,.sec,.chev,.body{transition:none}
+  }
+</style>
 </head>
 <body>
-    <h1>MSZ && bokai's Apps tool</h1>
-    <ul>
-        <div>此网站由html编写</div>
-        <div>包含人物</div>
-        <div>bilibili</div>
-        <li>@编程博凯</li>
-        <li>@windows10-MSZ</li>
-    </ul>
-    <div style="color:red">为windows10-MSZ && @编程博凯编写</div>
-    <h2>编程博凯应用</h2>
-    <p>game</p>
-    <a href="https://zhaobokai341.github.io/H5_game/pingpong/pingpong-home.html"target="_blank">pingpong game online</a>
-    <a href="https://zhaobokai341.github.io/H5_game/maze_game/index.html"target="_blank">maze_game online</a>
-    <a href="https://github.com/zhaobokai341/H5_game/archive/refs/heads/main.zip"target="_blank">game download</a>
-    <h3>windows10-MSZ应用</h3>
-    <a href="https://archive.org/download/windows-10-x-build-20279/Windows%2010X%20Build%2020279.7z"target="_blank">hyper-v windows10X download</a>
-    <a href="https://github.com/lujiatong76-stack/msz-defender/archive/refs/heads/main.zip">msz defender for linux</a>
-    <a href="https://github.com/lujiatong76-stack/lujiatong76-stack.github.io/archive/refs/heads/main.zip"target="_blank">记事本</a>
-    <a href="https://github.com/lujiatong76-stack/msz-encryptor-for-linux/archive/refs/heads/main.zip"target="_blank">msz-encryptor for linux</a>
-    <p>由于金钱问题只能用GitHub建议用vpn(下载链接也是国外的)</p>
-    
-    
+
+<div class="topbar">
+  <div class="title">MSZ && bokai</div>
+  <div class="time" id="clock"></div>
+</div>
+
+<div class="wrap">
+  <div class="panel">
+    <div class="sec open" onclick="this.classList.toggle('open')">编程博凯应用 <span class="chev">⌄</span></div>
+    <div class="body">
+      <div class="list">
+        <a class="row dl" href="https://zhaobokai341.github.io/H5_game/pingpong/pingpong-home.html" target="_blank">pingpong game online</a>
+        <a class="row dl" href="https://zhaobokai341.github.io/H5_game/maze_game/index.html" target="_blank">maze_game online</a>
+        <a class="row dl" href="https://github.com/zhaobokai341/H5_game/archive/refs/heads/main.zip" target="_blank">game download</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="sec open" onclick="this.classList.toggle('open')">windows10-MSZ 应用 <span class="chev">⌄</span></div>
+    <div class="body">
+      <div class="list">
+        <a class="row dl" href="https://archive.org/download/windows-10-x-build-20279/Windows%2010X%20Build%2020279.7z" target="_blank">hyper-v windows10X download</a>
+        <a class="row dl" href="https://github.com/lujiatong76-stack/msz-defender/archive/refs/heads/main.zip" target="_blank">msz defender for linux</a>
+        <a class="row dl" href="https://github.com/lujiatong76-stack/lujiatong76-stack.github.io/archive/refs/heads/main.zip" target="_blank">记事本</a>
+        <a class="row dl" href="https://github.com/lujiatong76-stack/msz-encryptor-for-linux/archive/refs/heads/main.zip" target="_blank">msz-encryptor for linux</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">由于金钱问题只能用 GitHub，建议使用 VPN（下载链接也是国外源）。</div>
+</div>
+
+<div class="toast" id="toast">正在准备打开…</div>
+
+<script>
+  function tick(){
+    document.getElementById('clock').textContent =
+      new Date().toLocaleTimeString('zh-CN', {hour12:false});
+  }
+  tick(); setInterval(tick, 1000);
+
+  var toast = document.getElementById('toast'), timer;
+  document.querySelectorAll('.dl').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      var url = a.href;
+      toast.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        toast.classList.remove('show');
+        window.open(url, '_blank');
+      }, 800);
+    });
+  });
+</script>
 </body>
 </html>
